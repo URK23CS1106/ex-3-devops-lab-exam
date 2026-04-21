@@ -1,0 +1,88 @@
+🧱 STEP 1: Create Project Folder
+mkdir flask-app
+cd flask-app
+📄 STEP 2: Create app.py
+notepad app.py
+
+👉 Paste this code and save:
+
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+students = {}
+next_id = 1
+
+@app.route('/')
+def home():
+    return "Flask App Running"
+
+@app.route('/students', methods=['GET'])
+def get_students():
+    return jsonify(list(students.values()))
+
+@app.route('/students', methods=['POST'])
+def add_student():
+    global next_id
+    data = request.get_json()
+    student = {'id': next_id, 'name': data['name'], 'roll': data['roll']}
+    students[next_id] = student
+    next_id += 1
+    return jsonify(student), 201
+
+@app.route('/students/<int:sid>', methods=['DELETE'])
+def delete_student(sid):
+    students.pop(sid, None)
+    return jsonify({'msg': 'Deleted'})
+
+if __name__ == '__main__':
+    app.run(debug=True)
+📦 STEP 3: Install Flask
+pip install flask
+▶️ STEP 4: Run the Application
+python app.py
+
+(or)
+
+py app.py
+
+👉 You will see:
+
+Running on http://127.0.0.1:5000/
+🌐 STEP 5: Check in Browser
+
+Open:
+
+http://localhost:5000/
+
+👉 Output: Flask App Running
+
+Now open:
+
+http://localhost:5000/students
+
+👉 Output:
+
+[]
+🧪 STEP 6: Test APIs in PowerShell
+
+⚠️ Keep server running in same window
+👉 Open new PowerShell window for testing
+
+➕ Add Student
+Invoke-RestMethod -Uri "http://localhost:5000/students" `
+-Method POST `
+-Headers @{ "Content-Type" = "application/json" } `
+-Body '{"name":"Alice","roll":"CS001"}'
+📄 Get Students
+Invoke-RestMethod -Uri "http://localhost:5000/students" -Method GET
+
+👉 Output:
+
+[
+  {
+    "id": 1,
+    "name": "Alice",
+    "roll": "CS001"
+  }
+]
